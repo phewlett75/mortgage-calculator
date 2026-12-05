@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1F4E79" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Mortgage" />
+    <meta
+      name="description"
+      content="Calculate home mortgage payments, closing costs, due at closing, and an amortization schedule."
+    />
+    <title>Home Mortgage Calculator</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <img src="./icons/apple-touch-icon.png" alt="" width="32" height="32" />
+      <h1>Home Mortgage Calculator</h1>
+    </header>
+
+    <main class="wrap">
+      <section class="card" aria-labelledby="inputs-heading">
+        <h2 id="inputs-heading">Inputs</h2>
+        <p class="hint">Results update as you type.</p>
+
+        <div class="field">
+          <label for="price">Purchase Price</label>
+          <input
+            id="price"
+            type="text"
+            inputmode="decimal"
+            enterkeyhint="done"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-describedby="error-list"
+          />
+        </div>
+
+        <div class="field">
+          <label for="down">Down Payment</label>
+          <input
+            id="down"
+            type="text"
+            inputmode="decimal"
+            enterkeyhint="done"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="field">
+          <label for="years"
+            >Years of Loan
+            <span class="sub">Whole number, 1–40</span></label
+          >
+          <input
+            id="years"
+            type="text"
+            inputmode="numeric"
+            enterkeyhint="done"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="field">
+          <label for="ratePct"
+            >Interest Rate
+            <span class="sub">Annual</span></label
+          >
+          <input
+            id="ratePct"
+            type="text"
+            inputmode="decimal"
+            enterkeyhint="done"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="field">
+          <label for="closingPct"
+            >Closing Costs
+            <span class="sub">% of purchase price</span></label
+          >
+          <input
+            id="closingPct"
+            type="text"
+            inputmode="decimal"
+            enterkeyhint="done"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="field">
+          <label for="insurance"
+            >Insurance
+            <span class="sub">Monthly</span></label
+          >
+          <input
+            id="insurance"
+            type="text"
+            inputmode="decimal"
+            enterkeyhint="done"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="field">
+          <label for="taxes"
+            >Property Taxes
+            <span class="sub">Monthly</span></label
+          >
+          <input
+            id="taxes"
+            type="text"
+            inputmode="decimal"
+            enterkeyhint="done"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="field toggle-field">
+          <div>
+            <label id="finance-label">Finance Closing Costs?</label>
+          </div>
+          <div
+            class="toggle"
+            role="group"
+            aria-labelledby="finance-label"
+          >
+            <button type="button" id="finance-no" aria-pressed="true">No</button>
+            <button type="button" id="finance-yes" aria-pressed="false">Yes</button>
+          </div>
+          <p class="toggle-note" id="toggle-note"></p>
+        </div>
+
+        <ul class="error-list" id="error-list" role="alert"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="calc-heading">
+        <h2 id="calc-heading">Calculated</h2>
+        <div class="kv">
+          <div class="k">Closing Costs</div>
+          <div class="v" id="out-closing">—</div>
+        </div>
+        <div class="kv">
+          <div class="k">Loan Amount</div>
+          <div class="v" id="out-loan">—</div>
+        </div>
+      </section>
+
+      <section class="card outputs" aria-labelledby="outputs-heading">
+        <h2 id="outputs-heading">Outputs</h2>
+        <div class="kv">
+          <div class="k">Monthly Payment (P&amp;I)</div>
+          <div class="v" id="out-pi">—</div>
+        </div>
+        <div class="kv highlight">
+          <div class="k">Total Monthly Payment</div>
+          <div class="v" id="out-total">—</div>
+        </div>
+        <div class="kv">
+          <div class="k">
+            Due at Closing
+            <span class="due-note" id="due-note">Down payment + closing costs</span>
+          </div>
+          <div class="v" id="out-due">—</div>
+        </div>
+        <div class="kv">
+          <div class="k">Total Interest over Life of Loan</div>
+          <div class="v" id="out-interest">—</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-reset" id="reset">Reset to defaults</button>
+        </div>
+      </section>
+
+      <section class="card schedule-card" id="schedule-card">
+        <button
+          type="button"
+          class="schedule-toggle"
+          id="schedule-toggle"
+          aria-expanded="false"
+          aria-controls="schedule-body"
+        >
+          <span class="title">Amortization schedule</span>
+          <svg class="chev" viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M5.2 7.4a1 1 0 0 1 1.4 0L10 10.8l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.8a1 1 0 0 1 0-1.4z"
+              fill="currentColor"
+            />
+          </svg>
+        </button>
+        <div class="schedule-body" id="schedule-body">
+          <div class="view-switch" role="group" aria-label="Schedule view">
+            <button type="button" id="view-month" aria-pressed="true">By month</button>
+            <button type="button" id="view-year" aria-pressed="false">By year</button>
+          </div>
+          <p class="schedule-empty" id="schedule-empty" hidden></p>
+          <div class="table-wrap">
+            <table id="schedule-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Payment</th>
+                  <th>Interest</th>
+                  <th>Principal</th>
+                  <th>Balance</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <p class="fine-print">
+        Results are estimates for personal planning. Confirm figures with your
+        lender. Add this page to your Home Screen for a phone app that works
+        offline.
+      </p>
+    </main>
+
+    <aside class="dock" id="results-dock" aria-label="Key results">
+      <div class="dock-main">
+        <div class="dock-label">Total monthly</div>
+        <div class="dock-value" id="dock-total">—</div>
+      </div>
+      <div class="dock-side">
+        <div>P&amp;I <span id="dock-pi">—</span></div>
+        <div>Due at closing <span id="dock-due">—</span></div>
+      </div>
+    </aside>
+
+    <script src="./calc.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

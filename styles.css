@@ -1,0 +1,581 @@
+/* Home Mortgage Calculator — phone-first, large tap targets, works on desktop. */
+:root {
+  --navy: #1f4e79;
+  --navy-dark: #163756;
+  --navy-mid: #2a679c;
+  --navy-soft: #e8eef4;
+  --gold: #c4a35a;
+  --gold-deep: #9a7b32;
+  --gold-wash: #f8f1de;
+  --input-bg: #fffbe8;
+  --input-border: #e4d39a;
+  --input-focus: #1f4e79;
+  --bg: #eef2f6;
+  --card: #ffffff;
+  --text: #1a2330;
+  --muted: #5c6b7a;
+  --line: #e2e8ee;
+  --error: #b42318;
+  --error-bg: #fef3f2;
+  --shadow: 0 10px 28px rgba(22, 55, 86, 0.08);
+  --radius: 16px;
+  --header-h: 3.5rem;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+body {
+  padding-top: calc(var(--header-h) + var(--safe-top));
+  padding-bottom: calc(1.5rem + var(--safe-bottom));
+}
+
+@media (max-width: 699px) {
+  body {
+    padding-bottom: calc(5.75rem + var(--safe-bottom));
+  }
+}
+
+img {
+  display: block;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* ----- Header ----- */
+.app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: calc(var(--header-h) + var(--safe-top));
+  padding: var(--safe-top) 1rem 0;
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+}
+
+.app-header img {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ----- Layout ----- */
+.wrap {
+  width: min(42rem, 100%);
+  margin: 0 auto;
+  padding: 1rem 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 0.75rem 0.95rem 0.85rem;
+  scroll-margin-top: calc(var(--header-h) + var(--safe-top) + 0.6rem);
+}
+
+.card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.hint {
+  margin: -0.4rem 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+/* ----- Input rows ----- */
+.field {
+  display: grid;
+  grid-template-columns: 1fr minmax(8.5rem, 46%);
+  gap: 0.55rem 0.75rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.12rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.field:last-of-type {
+  border-bottom: 0;
+}
+
+.field label {
+  font-size: 0.95rem;
+  font-weight: 560;
+  line-height: 1.25;
+}
+
+.field .sub {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 450;
+  color: var(--muted);
+  margin-top: 0.1rem;
+}
+
+.field input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  background: var(--input-bg);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 1.02rem;
+  caret-color: var(--navy);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.field input[type="text"]:focus {
+  border-color: var(--navy);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.18);
+}
+
+.field.invalid input[type="text"] {
+  border-color: var(--error);
+  background: var(--error-bg);
+}
+
+.field.invalid input[type="text"]:focus {
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.18);
+}
+
+.error-list {
+  display: none;
+  margin: 0.65rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: 0.88rem;
+  list-style: none;
+}
+
+.error-list.visible {
+  display: block;
+}
+
+.error-list li + li {
+  margin-top: 0.25rem;
+}
+
+/* Yes / No toggle */
+.toggle-field {
+  align-items: start;
+  padding-top: 0.55rem;
+  padding-bottom: 0.15rem;
+}
+
+.toggle {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--navy-soft);
+  padding: 3px;
+  gap: 3px;
+}
+
+.toggle button {
+  flex: 1;
+  min-height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--navy-dark);
+  font-weight: 650;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toggle button[aria-pressed="true"] {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(22, 55, 86, 0.25);
+}
+
+.toggle-note {
+  grid-column: 1 / -1;
+  margin: 0.1rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ----- Calculated & outputs ----- */
+.kv {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.kv:last-child {
+  border-bottom: 0;
+}
+
+.kv .k {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.kv .v {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1.08rem;
+  text-align: right;
+  letter-spacing: -0.01em;
+}
+
+.outputs .kv {
+  min-height: 48px;
+}
+
+.outputs .highlight {
+  margin: 0.35rem -0.55rem;
+  padding: 0.7rem 0.7rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #fff;
+  min-height: 56px;
+  align-items: center;
+}
+
+.outputs .highlight .k {
+  color: #d7e4f0;
+  font-weight: 650;
+  font-size: 0.92rem;
+}
+
+.outputs .highlight .v {
+  font-size: 1.35rem;
+  color: #fff;
+}
+
+.due-note {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 450;
+  color: var(--muted);
+  margin-top: 0.12rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.35rem;
+}
+
+.btn-reset {
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font-weight: 650;
+  font-size: 0.92rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-reset:active {
+  background: var(--navy-soft);
+}
+
+/* ----- Schedule ----- */
+.schedule-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.schedule-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0.7rem 1rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.schedule-toggle .title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.schedule-toggle .chev {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--navy);
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+
+.schedule-card.open .chev {
+  transform: rotate(180deg);
+}
+
+.schedule-body {
+  display: none;
+  padding: 0 0 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.schedule-card.open .schedule-body {
+  display: block;
+}
+
+.view-switch {
+  display: flex;
+  margin: 0.75rem 1rem 0.55rem;
+  background: var(--navy-soft);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.view-switch button {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--navy-dark);
+  font-weight: 650;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.view-switch button[aria-pressed="true"] {
+  background: var(--navy);
+  color: #fff;
+}
+
+.table-wrap {
+  max-height: min(26rem, 62vh);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 650;
+  text-align: right;
+  padding: 0.5rem 0.28rem;
+  white-space: nowrap;
+}
+
+thead th:first-child {
+  text-align: left;
+  padding-left: 0.45rem;
+}
+
+tbody td {
+  padding: 0.4rem 0.28rem;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+tbody td:first-child {
+  text-align: left;
+  padding-left: 0.45rem;
+  font-weight: 600;
+  color: var(--navy-dark);
+}
+
+tbody tr:nth-child(even) {
+  background: #f7f9fb;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.schedule-empty {
+  margin: 0.75rem 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ----- Footer ----- */
+.fine-print {
+  margin: 0.15rem 0.4rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+  line-height: 1.45;
+}
+
+/* Desktop breathing room */
+@media (min-width: 640px) {
+  body {
+    font-size: 16px;
+  }
+
+  .wrap {
+    padding-top: 1.25rem;
+  }
+
+  .app-header h1 {
+    font-size: 1.15rem;
+  }
+
+  thead th,
+  tbody td {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle button,
+  .chev,
+  .field input {
+    transition: none;
+  }
+}
+
+/* Sticky results dock — keeps the key outputs in view on a phone. */
+.dock {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  .dock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding: 0.55rem 1rem calc(0.55rem + var(--safe-bottom));
+    background: var(--navy);
+    color: #fff;
+    box-shadow: 0 -8px 24px rgba(22, 55, 86, 0.22);
+  }
+
+  .dock-main {
+    min-width: 0;
+  }
+
+  .dock-label {
+    font-size: 0.7rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #d7e4f0;
+  }
+
+  .dock-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .dock-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    text-align: right;
+    font-size: 0.72rem;
+    color: #d7e4f0;
+    font-weight: 550;
+    min-width: 0;
+  }
+
+  .dock-side span {
+    display: block;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
